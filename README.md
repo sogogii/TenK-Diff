@@ -14,6 +14,40 @@ stock returns? A small replication of _Lazy Prices_ (Cohen, Malloy, Nguyen, 2020
 4. Compute stock returns after each filing date
 5. Compare companies with large vs. small changes
 
+## Data Coverage
+
+Risk Factors sections were extracted from every original 10-K filed since 2006
+by TenK-RAG's 20 companies (`python -m tenk_diff.extract`).
+
+|                                                                                  | Filings       |
+| -------------------------------------------------------------------------------- | ------------- |
+| 10-Ks since 2006                                                                 | 409           |
+| **Usable Risk Factors sections**                                                 | **388 (95%)** |
+| No section in the document ("Not applicable" or a reference elsewhere: JNJ, UNH) | 14            |
+| Not extracted (different heading scheme: CAT 2006–2010, NVDA 2006–2007)          | 7             |
+
+GOOGL has only 11 filings: Alphabet became the parent company in 2015, and
+earlier 10-Ks were filed under Google Inc.'s CIK.
+
+**Extraction rules, and why**
+
+- **Text:** line breaks only after block elements (p, div, br, tr). Newer
+  filings split single words across inline spans ("RIS K FACTORS"), which broke
+  matching when every tag was treated as a line break.
+- **Headings:** "Item 1A ... Risk Factors" and "Item 1B ... Unresolved [SEC]
+  Staff Comments" (or "Item 2 ... Properties" when there is no Item 1B), with
+  any of `. : - – —` as separator, and only at the start of a line, so
+  cross-references inside sentences never match.
+- **Table of contents:** the longest span between a start and an end heading
+  is the real section; TOC entries give spans of a few words.
+- **Checks:** a section under 300 words is flagged. A relative cutoff (half the
+  company's median) wrongly flagged early years, when many companies simply
+  wrote shorter Risk Factors (e.g., BAC grew from 2,671 words in 2006 to
+  16,573 in 2026).
+- **Known noise:** a few sections end with a leftover page header (e.g., "THE
+  GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES"). These repeat every year, so
+  they barely affect year-over-year comparisons.
+
 ## Early Findings: Apple, 2006–2026
 
 Risk Factors (Item 1A) was extracted from all 21 Apple 10-Ks since 2006
