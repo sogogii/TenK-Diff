@@ -81,6 +81,26 @@ new words in those years match real events:
 - Older filings wrap lines mid-sentence, so sentences are split on punctuation
   only, never on line breaks.
 
+## Findings: 20 Companies, 368 Year-over-Year Comparisons
+
+`python -m tenk_diff.measure` compares each usable section with the previous
+year's (`data/processed/changes.csv`).
+
+- **The two measures agree.** Spearman correlation between Jaccard and the
+  new-sentence share is -0.85.
+- **The biggest changes match real events:** JPM 2008 (financial crisis), BAC
+  2009 (Merrill Lynch acquisition, government support), BAC 2011 (mortgage
+  repurchase claims), PFE 2010 (Wyeth acquisition, health care reform), V 2016
+  (Brexit), PFE 2021 (COVID-19 vaccine), NVDA 2022 (Russia–Ukraine, cyber
+  threats).
+- **Some changes are style, not content.** The largest single change (XOM
+  2010, Jaccard 0.37) mostly reflects a switch to first person ("we", "us").
+- **Length matters.** Jaccard correlates with the size of the length change
+  (Spearman -0.57), so a backtest needs to control for it.
+- **The year matters.** 2009 was a market-wide rewrite (median Jaccard 0.75 vs.
+  about 0.90 in most years); 2021 was only mildly elevated. Companies should be
+  compared with others in the same year, not across years.
+
 ## Setup
 
 ```bash

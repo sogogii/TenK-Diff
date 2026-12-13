@@ -9,7 +9,7 @@ import sys
 
 from tenk_rag.collect import CIK_OVERRIDES, TICKERS
 
-from tenk_diff.config import PROCESSED_DIR, SINCE
+from tenk_diff.config import MIN_WORDS, PROCESSED_DIR, SINCE
 from tenk_diff.edgar import download, list_10ks, load_ciks
 from tenk_diff.sections import clean_text, extract_risk_factors
 
