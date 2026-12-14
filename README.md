@@ -11,8 +11,8 @@ stock returns? A small replication of _Lazy Prices_ (Cohen, Malloy, Nguyen, 2020
 1. List every 10-K a company has filed since 2006 (when Item 1A became required)
 2. Extract the Risk Factors section (Item 1A)
 3. Score how much it changed from the previous year
-4. Compute stock returns after each filing date
-5. Compare companies with large vs. small changes
+4. Compute stock returns after each filing date (done)
+5. Compare companies with large vs. small changes (done)
 
 ## Data Coverage
 
@@ -100,6 +100,46 @@ year's (`data/processed/changes.csv`).
 - **The year matters.** 2009 was a market-wide rewrite (median Jaccard 0.75 vs.
   about 0.90 in most years); 2021 was only mildly elevated. Companies should be
   compared with others in the same year, not across years.
+
+## Results: Do Changes Predict Returns?
+
+Returns are measured from the first close **after** each filing date (so no
+information is used before it was public) over 21, 63, and 252 trading days,
+minus SPY over the same window. Prices are split- and dividend-adjusted daily
+closes from Yahoo Finance (via yfinance), cached locally. A sanity check passes:
+BAC's 10-K filed 2009-02-27 shows +88% over the next month, the post-crisis
+bank rally.
+
+Companies are ranked by Jaccard **within each filing year** and split into
+thirds, so market-wide rewrites (2009) do not drive the result.
+
+| Median excess return         | 1 month | 3 months | 12 months |
+| ---------------------------- | ------- | -------- | --------- |
+| Changers (lowest third)      | +0.4%   | +1.0%    | +4.5%     |
+| Non-changers (highest third) | −0.1%   | −0.1%    | +3.1%     |
+| **Non-changers − changers**  | −0.5    | −1.1     | **−1.5**  |
+
+Spearman correlation between change rank and excess return is about 0 at all
+horizons. A permutation test (labels shuffled within each year, 2,000 times)
+gives **p = 0.65** for the 12-month gap.
+
+**Conclusion: no detectable effect in this sample.** This is not evidence that
+the effect does not exist. With about 120 filings per group and 12-month excess
+returns that vary by tens of percent, the standard error of the gap is several
+percentage points, larger than the effects reported in the literature. These
+20 companies are also among the most closely followed stocks in the market,
+where slow reaction to filings is least likely.
+
+## Limitations and Next Steps
+
+- **Sample size and survivorship.** 20 large companies that still exist today.
+  A real test needs hundreds to thousands of companies, including delisted
+  ones, which requires a different price source (e.g., CRSP).
+- **Length.** Jaccard partly reflects length changes (Spearman −0.57); a
+  regression should control for them.
+- **Style vs. content.** Some changes are rewording (XOM 2010 switched to first
+  person). Sentence embeddings could separate new content from rephrasing.
+- **Other sections.** MD&A and legal proceedings may carry different signals.
 
 ## Setup
 
